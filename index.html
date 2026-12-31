@@ -347,6 +347,12 @@ body:not([data-view="home"]) .page{padding-top:0}
 body:not([data-view="home"]) header{position:sticky;top:0;z-index:5;padding-block:calc(36px + env(safe-area-inset-top,0px)) 14px}
 body:not([data-view="home"]) header::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 body:not([data-view="home"]) nav.menu{margin-top:0}
+/* phones: the menu sits below the two icons and wraps instead of running under them */
+@media (max-width:600px){
+  body:not([data-view="home"]) header{padding-top:calc(74px + env(safe-area-inset-top,0px))}
+  body:not([data-view="home"]) nav.menu{flex-wrap:wrap;overflow:visible;width:auto;max-width:100%;gap:0 16px}
+  body:not([data-view="home"]) nav.menu a{padding-block:6px}
+}
 
 /* every photo is shown at the same shape (about 1.41:1), in the grid and full screen,
    so a new photo of any shape is center-cropped automatically */
@@ -420,6 +426,11 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
     <section class="view" id="v-projects" aria-labelledby="h-proj" hidden>
       <h2 class="label" id="h-proj">Projects</h2>
       <ol class="items">
+        <li>
+          <span class="t"><a href="https://github.com/angusccheng/inbox-agent-extension" target="_blank" rel="noopener">Inbox Assistant<span class="arrow">↗</span></a></span>
+          <span class="d">A Chrome extension that turns Gmail into an AI assistant. An agent searches and reads emails to answer plain-English questions, flags messages that need a reply, adds calendar events, and keeps a job application spreadsheet up to date from the inbox.</span>
+          <span class="stack"><span class="nw">JavaScript</span> · <span class="nw">LangChain.js</span> · <span class="nw">LangGraph</span> · <span class="nw">Gemini API</span> · <span class="nw">Gmail API</span> · <span class="nw">Google Sheets API</span> · <span class="nw">Google Calendar API</span></span>
+        </li>
         <li>
           <span class="t"><a href="https://github.com/angusccheng/backshot" target="_blank" rel="noopener">back[shot]<span class="arrow">↗</span></a></span>
           <span class="d">An AI-powered journaling app that connects daily reflections with personal photos based on emotional meaning rather than visual similarity. Uses AI to generate personalized photo matches and explanations, helping users rediscover meaningful memories and turn everyday reflections into a visual journal.</span>
