@@ -971,7 +971,8 @@ body.term-front .term.open{pointer-events:auto}
     line.classList.remove('typed'); line.textContent = '~ $ ls';
     COMMANDS.ls('');
     if (animated) await wait(300);
-    say('').innerHTML = 'type <button type="button" data-run="help">help</button> to see what you can do here.';
+    const verb = matchMedia('(pointer: coarse)').matches ? 'tap' : 'click';
+    say('').innerHTML = verb + ' a section above, or type <button type="button" data-run="help">help</button>.';
   }
   const zoom = (from, to, ms, ease) => term.animate([from, to], { duration: ms, easing: ease });
   const iconDelta = () => { const ir = icon.getBoundingClientRect(), r = term.getBoundingClientRect(); return [(ir.left + ir.width / 2) - (r.left + r.width / 2), (ir.top + ir.height / 2) - (r.top + r.height / 2)]; };
