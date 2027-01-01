@@ -8,8 +8,7 @@
 <meta name="description" content="Angus Cheng, computer science at Princeton.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;var c=localStorage.getItem('accent');if(c)document.documentElement.dataset.accent=c}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=VT323&display=swap">
 <style>
 /* Layout: one left column. Home is the name, a line about me and the menu; each menu item opens its own view under a compact header. Soft out-of-focus field behind. */
 :root{
@@ -116,9 +115,8 @@ body,.hud span{transition:background-color .45s ease,color .45s ease}
 .name.rise,nav.menu.rise{animation:rise .45s cubic-bezier(.2,.7,.2,1)}
 
 /* intro */
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity 1.4s ease}
 .loader{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;align-items:center;justify-content:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));transition:opacity .5s ease}
-.loader .line{width:calc(10ch + .6em + 3px);font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--ink);white-space:pre}
+.term-out .typed::after{content:"";display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-.12em;background:#5dffa6;box-shadow:0 0 6px rgba(77,255,154,.7);animation:blink 1s steps(1) infinite}
 .loader.out{opacity:0;pointer-events:none}
 .caret{display:inline-block;width:.6em;height:1.1em;margin-left:3px;vertical-align:-.2em;background:var(--accent);animation:blink 1s steps(1) infinite}
 .name .caret{width:.07em;height:.8em;margin-left:.06em;vertical-align:-.04em}
@@ -126,10 +124,9 @@ body,.hud span{transition:background-color .45s ease,color .45s ease}
 @keyframes blink{50%{opacity:0}}
 .reveal{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 body.intro .reveal{opacity:0;transform:translateY(6px)}
-body.intro #gl{opacity:0}
 body.intro[data-view="home"] .name{min-height:1.5em}
 body.intro .view{animation:none}
-@media (prefers-reduced-motion:reduce){.theme-toggle path,body{transition:none}.name.rise,nav.menu.rise{animation:none}.loader{display:none}.reveal,#gl{transition:none}.caret{animation:none}}
+@media (prefers-reduced-motion:reduce){.theme-toggle path,body{transition:none}.name.rise,nav.menu.rise{animation:none}.loader{display:none}.reveal{transition:none}.caret{animation:none}}
 
 
 
@@ -347,6 +344,9 @@ body:not([data-view="home"]) .page{padding-top:0}
 body:not([data-view="home"]) header{position:sticky;top:0;z-index:5;padding-block:calc(36px + env(safe-area-inset-top,0px)) 14px}
 body:not([data-view="home"]) header::before{content:"";position:absolute;top:0;bottom:0;left:-100vw;right:-100vw;z-index:-1;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 body:not([data-view="home"]) nav.menu{margin-top:0}
+/* home: no visible name heading; it stays readable for screen readers */
+body[data-view="home"] .name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+body[data-view="home"] nav.menu{margin-top:0}
 /* phones: the menu sits below the two icons and wraps instead of running under them */
 @media (max-width:600px){
   body:not([data-view="home"]) header{padding-top:calc(74px + env(safe-area-inset-top,0px))}
@@ -360,13 +360,157 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
 .shot img,.ph{aspect-ratio:var(--photo-ratio);object-fit:cover}
 .lightbox img{aspect-ratio:var(--photo-ratio);object-fit:cover;width:min(100%,1100px,calc((100vh - 160px) * 1.4146));height:auto;max-height:none}
 .lb-stage{width:100%}
+
+/* home terminal */
+.term{display:none;width:min(40rem,100%);text-transform:lowercase;border-radius:12px;overflow:hidden;background:#1f2120;box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.25)}
+body[data-view="home"] .term{display:block}
+.term-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:9px 14px;background:#e6e6e6;border-bottom:1px solid #c9c9c9}
+:root[data-theme="dark"] .term-bar{background:#38383a;border-bottom-color:#1c1c1e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .term-bar{background:#38383a;border-bottom-color:#1c1c1e}}
+.term-dots{display:flex;gap:8px;justify-self:start}
+.term-dots .dot{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:#ff5f57;display:grid;place-items:center;cursor:pointer}
+.term-dots .dot[data-act="min"]{background:#febc2e}
+.term-dots .dot[data-act="full"]{background:#28c840}
+.term-dots .dot:focus-visible{outline:2px solid #4dff9a;outline-offset:2px}
+.term-dots svg{width:8px;height:8px;opacity:0;transition:opacity .12s ease;fill:none;stroke:rgba(0,0,0,.55);stroke-width:1.6;stroke-linecap:round}
+.term-dots .dot[data-act="full"] svg{fill:rgba(0,0,0,.55);stroke:none}
+.term-dots:hover svg{opacity:1}
+.term-title{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:13px;font-weight:500;letter-spacing:0;color:#4a4a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-view="home"] nav.menu{display:none}
+/* old-school CRT screen inside the window */
+.term-bezel{position:relative;padding:12px;background:#1f2120}
+.term-bezel::after{content:"";position:absolute;inset:12px;border-radius:20px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.85),inset 0 0 14px rgba(0,0,0,.6)}
+.term-body{height:clamp(240px,38vh,380px);overflow-y:auto;padding:18px 22px;border-radius:20px;
+  background:radial-gradient(ellipse at center,#0f2418 0%,#081510 60%,#030806 100%);
+  font-family:"VT323",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(18px,.5vw + 13px,22px);line-height:1.25;
+  color:#4dff9a;text-shadow:0 0 5px rgba(77,255,154,.55),0 0 1px rgba(77,255,154,.9);cursor:text;scrollbar-width:none;animation:crt-flicker 6s infinite}
+.term-body::-webkit-scrollbar{display:none}
+@keyframes crt-flicker{0%,100%{opacity:1}48%{opacity:.985}50%{opacity:.96}52%{opacity:.99}}
+.term-out div{white-space:pre-wrap;overflow-wrap:anywhere;color:#3fd985}
+.term-out .cmd,.term-out .ok{color:#5dffa6}
+.term-out .err{color:#2fae6a}
+.term-out button{font:inherit;color:#8dffc4;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-shadow:inherit}
+.term-out button:hover,.term-out button:focus-visible{color:#d2ffe6;outline:none}
+.term-ps{color:#5dffa6;white-space:nowrap}
+.term-line{display:flex;gap:.5em;align-items:baseline}
+.term-line input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#5dffa6;font:inherit;text-shadow:inherit;padding:0;caret-color:#5dffa6;text-transform:lowercase}
+@media (prefers-reduced-motion:reduce){.term-body{animation:none}}
+/* app icon on the loading screen */
+.loader{flex-direction:column;gap:12px;cursor:pointer}
+.app-icon{width:84px;height:84px;border-radius:20px;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(180deg,#2b2e2c,#121413);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);
+  font-family:"VT323",ui-monospace,monospace;font-size:38px;color:#4dff9a;text-shadow:0 0 8px rgba(77,255,154,.7);transition:transform .2s ease}
+.app-icon:hover{transform:translateY(-3px)}
+.app-icon:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.app-icon.launch{animation:dock-bounce .9s ease}
+@keyframes dock-bounce{0%,100%{transform:none}25%{transform:translateY(-22px)}50%{transform:none}70%{transform:translateY(-10px)}}
+.app-name{font-size:13px;color:var(--ink)}
+.app-hint{font-size:12px;color:var(--muted);animation:rise .6s ease .8s both}
+.loader.out{opacity:0;pointer-events:none}
+:root[data-theme="dark"] .term-title{color:#c7c7c7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .term-title{color:#c7c7c7}}
+
+/* the terminal is the site */
+nav.menu{display:none!important}
+.term{margin-inline:auto}
+body[data-view] .term{display:flex}
+.term-body{height:clamp(320px,calc(100vh - 230px),720px)}
+.term{width:min(54rem,100%)}
+.term-out .entry{margin:8px 0 18px;display:flex;flex-direction:column;gap:2px}
+.term-out .entry-title,.term-out .entry>a{font-size:1.08em;color:#8dffc4}
+.term-out a{color:#8dffc4;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}
+.term-out a:hover{color:#d2ffe6}
+.term-out .dim{color:#2fae6a}
+.term-out .desc{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(13px,.2vw + 11px,15px);line-height:1.6;color:#46e08f;text-shadow:0 0 3px rgba(77,255,154,.35);max-width:72ch}
+.term-out .lead{margin:4px 0 14px}
+.term-out .kvrow{display:grid;grid-template-columns:minmax(6.5em,max-content) minmax(0,1fr);column-gap:1.2em;align-items:baseline}
+.term-out .stack{font-size:.92em}
+.term-out .stack{font-family:inherit;font-size:.92em;letter-spacing:0;margin-top:2px;grid-column:auto}
+.term-out button{overflow-wrap:normal;text-align:left}
+@media (max-width:600px){
+  .col{margin-left:0;margin-right:0}
+  .term-bezel{padding:8px}
+  .term-bezel::after{inset:8px;border-radius:14px}
+  .term-body{padding:14px;border-radius:14px;height:calc(100vh - 190px)}
+  .term-out .kvrow{grid-template-columns:minmax(0,1fr)}
+}
+
+/* windows: close, minimize, fullscreen, drag by the title bar, resize from the corner */
+.term{position:relative;flex-direction:column;transform:translate(var(--x,0px),var(--y,0px))}
+.term:not(.open){opacity:0;pointer-events:none}
+.term-bezel{flex:1;min-height:0;display:flex;flex-direction:column}
+.term.sized .term-body,.term.full .term-body{height:auto;flex:1;min-height:0}
+.term-bar{user-select:none;-webkit-user-select:none;touch-action:none}
+.term.full,.gwin.full{position:fixed;inset:0;width:auto!important;height:auto!important;transform:none!important;border-radius:0;margin:0;z-index:30}
+.term-resize{position:absolute;width:14px;height:14px;z-index:4;touch-action:none}
+.term-resize[data-c=nw]{left:0;top:0;width:10px;height:10px;cursor:nwse-resize}
+.term-resize[data-c=ne]{right:0;top:0;width:10px;height:10px;cursor:nesw-resize}
+.term-resize[data-c=sw]{left:0;bottom:0;cursor:nesw-resize}
+.term-resize[data-c=se]{right:0;bottom:0;cursor:nwse-resize}
+/* the window you last clicked sits on top (the terminal lives inside .page, so lift that) */
+body.term-front .page{z-index:26;pointer-events:none}
+body.term-front .term.open{pointer-events:auto}
+.full .term-resize{display:none}
+@media (pointer:coarse){.term-resize{display:none}}
+/* the photo gallery window */
+.gwin{position:fixed;z-index:25;top:max(40px,7vh);left:50%;width:min(60rem,calc(100vw - 24px));height:min(74vh,760px);display:flex;flex-direction:column;
+  border-radius:12px;overflow:hidden;background:#1f2120;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.3);
+  transform:translate(calc(-50% + var(--x,0px)),var(--y,0px));text-transform:none}
+.gwin[hidden]{display:none}
+.gwin-body:focus{outline:none}
+.gwin-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px;-webkit-overflow-scrolling:touch}
+.gwin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,40vw),1fr));gap:8px}
+.gwin-grid button{display:block;width:100%;padding:0;border:0;background:#111;cursor:zoom-in;border-radius:4px;overflow:hidden;aspect-ratio:var(--photo-ratio)}
+.gwin-grid img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.gwin-grid button:hover img{transform:scale(1.03)}
+.gwin-grid button:focus-visible{outline:2px solid #4dff9a;outline-offset:2px}
+.lightbox{z-index:40;background:color-mix(in srgb,var(--bg) 97%,transparent)}
+/* the window fits the screen, with its corner grip in reach */
+.col{gap:0}
+.page{padding-block:clamp(20px,7vh,72px) 24px}
+.term-body{height:clamp(280px,calc(86vh - 100px),760px)}
+@media (max-width:600px){.term-body{height:calc(100vh - 150px)}}
+
+/* viewer arrows: plain chevrons either side of the counter */
+.lb-nav{display:flex;align-items:center;gap:6px}
+.lightbox .lb-nav .lb-btn{position:static;inset:auto;top:auto;left:auto;right:auto;margin:0;width:28px;height:28px;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;color:var(--muted);transition:color .2s ease,transform .2s ease}
+.lightbox .lb-nav .lb-btn svg{width:14px;height:14px}
+.lightbox .lb-nav .lb-btn:hover,.lightbox .lb-nav .lb-btn:focus-visible{background:none;color:var(--ink)}
+.lb-count{font-size:12px;letter-spacing:.04em;color:var(--muted);font-variant-numeric:tabular-nums}
+.lightbox.open{background:var(--bg)}
+
+/* screen runs edge to edge inside the window (no rounded bezel) */
+.term-bezel{padding:0}
+.term-bezel::after{inset:0;border-radius:0}
+.term-body{border-radius:0}
+@media (max-width:600px){.term-bezel{padding:0}.term-bezel::after{inset:0;border-radius:0}.term-body{border-radius:0}}
+
+/* stacking: the window in back goes inactive like macOS (grey dots, faded title, softer shadow; hovering the dots brings their colors back) */
+.term,.gwin{transition:box-shadow .25s ease}
+.term .term-bezel,.gwin .gwin-body,.term-title,.term-dots .dot{transition:filter .25s ease,opacity .25s ease,background-color .25s ease}
+.term.inactive,.gwin.inactive{box-shadow:0 10px 28px rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.25)}
+.term:not(.inactive),.gwin:not(.inactive){box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.3)}
+.inactive .term-dots .dot{background:#cdcdcd}
+.inactive .term-dots svg{opacity:0}
+.inactive .term-dots:hover .dot{background:#ff5f57}
+.inactive .term-dots:hover .dot[data-act="min"]{background:#febc2e}
+.inactive .term-dots:hover .dot[data-act="full"]{background:#28c840}
+.inactive .term-dots:hover svg{opacity:1}
+.inactive .term-title{opacity:.45}
+@media (prefers-color-scheme:dark){.inactive .term-dots .dot{background:#5b5b5e}}
+
+/* a touch sharper: thinner phosphor glow and lighter scanlines */
+.term-body{text-shadow:0 0 3px rgba(77,255,154,.5)}
+.term-out .desc{text-shadow:0 0 2px rgba(77,255,154,.35)}
+.term-bezel::after{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
+/* dim text had the bright glow around darker letters, which read as blur: no glow there */
+.term-out .dim,.term-out .err{text-shadow:0 0 2px rgba(47,174,106,.55)}
 </style>
 </head>
-<body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="loader" id="loader" aria-hidden="true"><div class="line"><span id="ltext"></span><span class="caret"></span></div></div>
-<div class="controls"><button class="icon-btn reveal" id="palette-btn" type="button" aria-label="Theme color" aria-expanded="false" aria-controls="swatches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-5 0-9 3.6-9 8.3 0 4.4 3.6 7.7 8 7.7 1 0 1.6-.6 1.6-1.4 0-.4-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.8.7-1.5 1.5-1.5h1.8c3.2 0 5.6-2.3 5.6-5C21 6 17 3 12 3Z"/><circle cx="7.6" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="7.4" r="1.1" fill="currentColor" stroke="none"/></svg></button><button class="theme-toggle reveal" id="theme-toggle" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 25 25" aria-hidden="true"><path class="sun" d="M12.4058 17.7625C15.1672 17.7625 17.4058 15.5239 17.4058 12.7625C17.4058 10.0011 15.1672 7.76251 12.4058 7.76251C9.64434 7.76251 7.40576 10.0011 7.40576 12.7625C7.40576 15.5239 9.64434 17.7625 12.4058 17.7625Z" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M12.4058 1.76251V3.76251" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M12.4058 21.7625V23.7625" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M4.62598 4.98248L6.04598 6.40248" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M18.7656 19.1225L20.1856 20.5425" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M1.40576 12.7625H3.40576" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M21.4058 12.7625H23.4058" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M4.62598 20.5425L6.04598 19.1225" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="sun" d="M18.7656 6.40248L20.1856 4.98248" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path class="moon" d="M21.1918 13.2013C21.0345 14.9035 20.3957 16.5257 19.35 17.8781C18.3044 19.2305 16.8953 20.2571 15.2875 20.8379C13.6797 21.4186 11.9398 21.5294 10.2713 21.1574C8.60281 20.7854 7.07479 19.9459 5.86602 18.7371C4.65725 17.5283 3.81774 16.0003 3.4457 14.3318C3.07367 12.6633 3.18451 10.9234 3.76526 9.31561C4.346 7.70783 5.37263 6.29868 6.72501 5.25307C8.07739 4.20746 9.69959 3.56862 11.4018 3.41132C10.4052 4.75958 9.92564 6.42077 10.0503 8.09273C10.175 9.76469 10.8957 11.3364 12.0812 12.5219C13.2667 13.7075 14.8384 14.4281 16.5104 14.5528C18.1823 14.6775 19.8435 14.1979 21.1918 13.2013Z" pathLength="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button><div class="swatches" id="swatches" role="group" aria-label="Theme colors"><div class="row"><button class="swatch" type="button" data-accent="cobalt" aria-label="Cobalt" style="--sw:#2a49d6"></button><button class="swatch" type="button" data-accent="moss" aria-label="Moss" style="--sw:#3b7a46"></button><button class="swatch" type="button" data-accent="ember" aria-label="Ember" style="--sw:#c0501b"></button><button class="swatch" type="button" data-accent="rose" aria-label="Rose" style="--sw:#bf3460"></button><button class="swatch" type="button" data-accent="violet" aria-label="Violet" style="--sw:#6a44c8"></button><button class="swatch" type="button" data-accent="teal" aria-label="Teal" style="--sw:#0f777b"></button></div><span class="swatch-name" id="swatch-name" hidden></span></div></div>
-
+<body class="intro">
+<div class="loader" id="loader"><button class="app-icon" id="app-icon" type="button" aria-label="Open terminal">&gt;_</button><span class="app-name">terminal</span><span class="app-hint">click to open</span></div>
 <main class="page">
   <div class="col">
     <header>
@@ -381,6 +525,14 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
         <a href="#contact" data-to="contact">Contact</a>
       </nav>
     </header>
+    <section class="term" id="term" aria-label="Terminal">
+      <div class="term-bar"><span class="term-dots"><button class="dot" type="button" data-act="close" aria-label="Close window"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button><button class="dot" type="button" data-act="min" aria-label="Minimize window"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6"/></svg></button><button class="dot" type="button" data-act="full" aria-label="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 2.2h4.2L2.2 6.4z"/><path d="M7.8 7.8H3.6l4.2-4.2z"/></svg></button></span><span class="term-title">guest@angusccheng: ~</span><span></span></div>
+      <div class="term-bezel"><div class="term-body" id="term-body">
+        <div class="term-out" id="term-out" aria-live="polite"><div>type <button type="button" data-run="help">help</button> to see what you can do here.</div><div class="cmd">~ $ ls</div><div class="ls"><button type="button" data-run="about">about</button>   <button type="button" data-run="experience">experience</button>   <button type="button" data-run="projects">projects</button>   <button type="button" data-run="research">research</button>   <button type="button" data-run="misc">misc</button>   <button type="button" data-run="contact">contact</button></div></div>
+        <div class="term-line"><label class="term-ps" for="term-in">~ $</label><input id="term-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command"></div>
+      </div></div>
+      <span class="term-resize" data-c="nw" aria-hidden="true"></span><span class="term-resize" data-c="ne" aria-hidden="true"></span><span class="term-resize" data-c="sw" aria-hidden="true"></span><span class="term-resize" data-c="se" aria-hidden="true"></span>
+    </section>
 
     <section class="view" id="v-about" aria-labelledby="h-about" hidden>
       <h2 class="label" id="h-about">About</h2>
@@ -487,12 +639,20 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
     </section>
   </div>
 </main>
+<section class="gwin" id="gwin" aria-label="Photos" hidden>
+  <div class="term-bar"><span class="term-dots"><button class="dot" type="button" data-act="close" aria-label="Close window"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg></button><button class="dot" type="button" data-act="min" aria-label="Minimize window"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5h6"/></svg></button><button class="dot" type="button" data-act="full" aria-label="Full screen"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 2.2h4.2L2.2 6.4z"/><path d="M7.8 7.8H3.6l4.2-4.2z"/></svg></button></span><span class="term-title" id="gwin-title">photos</span><span></span></div>
+  <div class="gwin-body"><div class="gwin-grid" id="gwin-grid"></div></div>
+  <span class="term-resize" data-c="nw" aria-hidden="true"></span><span class="term-resize" data-c="ne" aria-hidden="true"></span><span class="term-resize" data-c="sw" aria-hidden="true"></span><span class="term-resize" data-c="se" aria-hidden="true"></span>
+</section>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo" aria-hidden="true">
   <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="lb-stage"><img id="lb-img" alt=""></div>
   <span class="cap" id="lb-cap"></span>
+  <div class="lb-nav">
+  <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="lb-count" id="lb-count" aria-live="polite"></span>
+  <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
 </div>
 
 
@@ -506,17 +666,9 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
   let prevView = null;
   function route() {
     const h = location.hash.replace('#', '');
-    const view = VIEWS.includes(h) ? h : 'home';
-    document.body.dataset.view = view;
-    if (prevView !== null && prevView !== view && !document.body.classList.contains('intro')) {
-      document.querySelectorAll('.name, nav.menu').forEach(el => { el.classList.remove('rise'); void el.offsetWidth; el.classList.add('rise'); });
-    }
-    prevView = view;
-    VIEWS.forEach(v => { document.getElementById('v-' + v).hidden = v !== view; });
-    document.querySelectorAll('nav.menu a').forEach(a => {
-      if (a.dataset.to === view || a.dataset.to === PARENT[view]) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
-    requestAnimationFrame(() => measure());
+    document.body.dataset.view = 'home';
+    VIEWS.forEach(v => { document.getElementById('v-' + v).hidden = true; });
+    if (h && !document.body.classList.contains('intro')) showSection(h);
   }
   document.querySelectorAll('#home-link, .to-home').forEach(el => el.addEventListener('click', e => {
     e.preventDefault();
@@ -524,29 +676,6 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
     route();
   }));
   addEventListener('hashchange', route);
-
-
-  /* --- light / dark toggle --- */
-  const root = document.documentElement;
-  const toggle = document.getElementById('theme-toggle');
-  const sysDark = matchMedia('(prefers-color-scheme: dark)');
-  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : sysDark.matches;
-  const syncToggle = () => {
-    const d = isDark();
-    toggle.classList.toggle('is-dark', d);
-    toggle.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode');
-  };
-  try { const saved = localStorage.getItem('theme'); if (saved === 'dark' || saved === 'light') root.dataset.theme = saved; } catch (_) {}
-  syncToggle();
-  toggle.addEventListener('click', () => {
-    const next = isDark() ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch (_) {}
-    syncToggle();
-  });
-  sysDark.addEventListener('change', syncToggle);
-  new MutationObserver(syncToggle).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
 
 
   /* --- photography (Misc tab) ---
@@ -568,12 +697,23 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
   const lbReduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cur = 0, lbOpen = false, swapToken = 0;
   const caption = p => [p.place, p.date].filter(Boolean).join(' · ');
-  const setPhoto = p => { lbImg.src = p.src; lbImg.alt = p.alt || ''; lbCap.textContent = caption(p); };
+  const lbCount = document.getElementById('lb-count');
+  const setCount = () => { lbCount.textContent = (cur + 1) + ' / ' + PHOTOS.length; };
+  const setPhoto = p => { lbImg.src = p.src; lbImg.alt = p.alt || ''; lbCap.textContent = caption(p); setCount(); };
   // slide the current photo out, load the next one, slide it in from the other side
   const show = async (i, dir = 0) => {
     cur = (i + PHOTOS.length) % PHOTOS.length;
     const p = PHOTOS[cur], token = ++swapToken;
-    if (!dir || lbReduce) { setPhoto(p); return; }
+    if (!dir || lbReduce) {
+      // show the grid's already-loaded thumbnail at once, then swap in the full-size photo,
+      // so the viewer never shows the previously opened photo while the new one loads
+      lbImg.src = p.thumb || p.src; lbImg.alt = p.alt || ''; lbCap.textContent = caption(p); setCount();
+      if (p.thumb && p.thumb !== p.src) {
+        const full = new Image(); full.src = p.src;
+        full.decode().then(() => { if (token === swapToken) lbImg.src = p.src; }).catch(() => {});
+      }
+      return;
+    }
     lbImg.style.setProperty('--dx', (-dir * 28) + 'px');
     lbImg.classList.add('out'); lbCap.classList.add('out');
     const next = new Image(); next.src = p.src;
@@ -593,26 +733,135 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
   addEventListener('keydown', e => { if (!lbOpen) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') show(cur - 1, -1); if (e.key === 'ArrowRight') show(cur + 1, 1); });
 
 
-  /* --- accent color palette --- */
-  const palBtn = document.getElementById('palette-btn'), swatches = document.getElementById('swatches');
-  const markAccent = () => { const cur = root.dataset.accent || 'cobalt'; swatches.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.accent === cur))); };
-  const isOpen = () => swatches.classList.contains('open');
-  const swName = document.getElementById('swatch-name');
-  const curName = () => root.dataset.accent || 'cobalt';
-  const setOpen = open => { swatches.classList.toggle('open', open); palBtn.setAttribute('aria-expanded', String(open)); swatches.querySelectorAll('.swatch').forEach(b => b.tabIndex = open ? 0 : -1); swName.textContent = curName(); };
-  swatches.addEventListener('pointerover', e => { const b = e.target.closest('.swatch'); swName.textContent = b ? b.dataset.accent : curName(); });
-  swatches.addEventListener('pointerleave', () => { swName.textContent = curName(); });
-  palBtn.addEventListener('click', e => { e.stopPropagation(); setOpen(!isOpen()); });
-  swatches.addEventListener('click', e => {
-    const b = e.target.closest('.swatch'); if (!b) return;
-    if (b.dataset.accent === 'cobalt') delete root.dataset.accent; else root.dataset.accent = b.dataset.accent;
-    try { localStorage.setItem('accent', b.dataset.accent); } catch (_) {}
-    markAccent(); setOpen(false);
-  });
-  addEventListener('click', e => { if (isOpen() && !e.target.closest('.controls')) setOpen(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { setOpen(false); palBtn.focus(); } });
-  markAccent();
 
+
+
+  /* --- the terminal is the whole site: commands print each section inside it --- */
+  const tBody = document.getElementById('term-body'), tOut = document.getElementById('term-out'), tIn = document.getElementById('term-in');
+  const SECTIONS = ['about', 'experience', 'projects', 'research', 'misc', 'contact'];
+  const ALIAS = { photography: 'photos', photo: 'photos', home: null };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const say = (text, cls = '') => { const d = el('div', cls, text); tOut.append(d); return d; };
+  const runBtn = (cmd, label = cmd) => { const b = el('button', '', label); b.type = 'button'; b.dataset.run = cmd; return b; };
+  const ext = (href, label) => { const a = el('a', '', label); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const setHash = k => { try { history.replaceState(null, '', k ? '#' + k : location.pathname + location.search); } catch (_) {} };
+  const openLink = url => ext(url, '').click();
+  const txt = node => node ? node.textContent.replace(/\s+/g, ' ').trim() : '';
+
+  // one entry from a section's list: title (linked if it has a link), role · date, description, tech stack
+  const entry = li => {
+    const box = el('div', 'entry');
+    const a = li.querySelector('.t a');
+    if (a) box.append(ext(a.href, txt(a.childNodes[0]) + ' ↗'));
+    else box.append(el('div', 'entry-title', txt(li.querySelector('.t'))));
+    const sub = [txt(li.querySelector('.role')), txt(li.querySelector('.meta'))].filter(Boolean).join(' · ');
+    if (sub) box.append(el('div', 'dim', sub));
+    const d = li.querySelector('.d');
+    if (d && d.querySelector('dl')) {
+      const dts = [...d.querySelectorAll('dt')];
+      dts.forEach(dt => { const row = el('div', 'kvrow desc'); row.append(el('span', 'dim', txt(dt)), el('span', '', txt(dt.nextElementSibling))); box.append(row); });
+    } else if (d && d.querySelector('.k')) {
+      box.append(el('div', 'dim', txt(d.querySelector('.k'))));
+      box.append(el('div', 'desc', txt(d).replace(txt(d.querySelector('.k')), '').trim()));
+    } else if (d) box.append(el('div', 'desc', txt(d)));
+    const st = li.querySelector('.stack');
+    if (st) box.append(el('div', 'dim stack', txt(st)));
+    return box;
+  };
+  const listOf = id => [...document.querySelectorAll('#v-' + id + ' ol.items > li')].map(entry);
+
+  const SHOW = {
+    about: () => { say(txt(document.querySelector('#v-about .lede')), 'desc lead'); listOf('about').forEach(e => tOut.append(e)); },
+    experience: () => listOf('experience').forEach(e => tOut.append(e)),
+    projects: () => listOf('projects').forEach(e => tOut.append(e)),
+    research: () => listOf('research').forEach(e => tOut.append(e)),
+    contact: () => {
+      document.querySelectorAll('#v-contact .crow').forEach(row => {
+        const line = el('div', 'kvrow'); line.append(el('span', 'dim', txt(row.querySelector('.label'))));
+        const v = row.querySelector('.v');
+        if (v.tagName === 'A') line.append(ext(v.href, txt(v)));
+        else { const b = runBtn('email', txt(v)); line.append(b); }
+        tOut.append(line);
+      });
+    },
+    misc: () => {
+      const line = say('');
+      line.append(runBtn('open photos', 'photos'));
+    },
+    photos: () => {
+      const line = say(PHOTOS.length + ' photos. ');
+      line.append(runBtn('open photos', 'open the gallery'));
+    },
+  };
+  function showSection(raw, echo = true) {
+    const k = raw in ALIAS ? ALIAS[raw] : raw;
+    if (!SHOW[k]) return false;
+    const head = echo ? say('~ $ ' + k, 'cmd') : tOut.lastElementChild;
+    SHOW[k]();
+    setHash(k);
+    requestAnimationFrame(() => { tBody.scrollTop = Math.max(0, head.offsetTop - 14); });
+    return true;
+  }
+
+  const COMMANDS = {
+    help: () => say('commands:\n  ls                list sections\n  about, experience, projects,\n  research, misc, contact     show a section\n  open photos       open the photo gallery\n  whoami            who is this\n  email             show my email and copy it\n  github, linkedin  open my profiles\n  clear             clear the screen'),
+    ls: arg => {
+      if (!arg) { const d = say(''); SECTIONS.forEach((k, n) => { if (n) d.append('   '); d.append(runBtn(k)); }); return d; }
+      const k = arg in ALIAS ? ALIAS[arg] : arg;
+      if (k === 'projects' || k === 'experience') return say([...document.querySelectorAll('#v-' + k + ' .t')].map(t => txt(t.querySelector('a') ? t.querySelector('a').childNodes[0] : t)).join('\n'));
+      if (k === 'misc') return say('photos');
+      if (k === 'photos') return say(PHOTOS.length + ' photos');
+      say(`ls: ${arg}: no such section`, 'err');
+    },
+    cd: arg => {
+      if (!arg || arg === '~' || arg === '..' || arg === 'home') { setHash(''); return say('~'); }
+      if (!showSection(arg.replace(/\/$/, ''), false)) say(`cd: no such section: ${arg}`, 'err');
+    },
+    cat: arg => { if (!showSection((arg || '').replace(/\.(txt|md)$/, ''), false)) say(`cat: ${arg || ''}: no such file`, 'err'); },
+    open: arg => {
+      if (/^photo/.test(arg || '')) { say('opening photos…'); openGallery(); return; }
+      if (!showSection(arg || '', false)) say(`open: ${arg || ''}: not found`, 'err');
+    },
+    whoami: () => say('angus cheng. senior studying computer science at princeton.', 'ok'),
+    email: () => {
+      const addr = document.getElementById('email').textContent.trim();
+      const line = say(addr, 'ok');
+      try { navigator.clipboard.writeText(addr).then(() => { line.textContent = addr + '  (copied)'; }, () => {}); } catch (_) {}
+    },
+    github: () => { say('opening github.com/angusccheng'); openLink('https://github.com/angusccheng'); },
+    linkedin: () => { say('opening linkedin.com/in/angusccheng'); openLink('https://linkedin.com/in/angusccheng'); },
+    clear: () => { tOut.textContent = ''; setHash(''); },
+    sudo: () => say('nice try', 'err'),
+  };
+  const cmdHistory = []; let hIdx = 0;
+  const run = raw => {
+    const line = raw.trim();
+    say('~ $ ' + line, 'cmd');
+    if (line) cmdHistory.push(line);
+    hIdx = cmdHistory.length;
+    const [c, ...rest] = line.toLowerCase().split(/\s+/);
+    const arg = rest.join(' ');
+    if (!c) {}
+    else if (COMMANDS[c]) COMMANDS[c](arg);
+    else if (!showSection(c, false)) say(`command not found: ${c}. type help for commands.`, 'err');
+    if (!SHOW[c in ALIAS ? ALIAS[c] : c]) tBody.scrollTop = tBody.scrollHeight;
+  };
+  tIn.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); run(tIn.value); tIn.value = ''; }
+    else if (e.key === 'ArrowUp' && cmdHistory.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); tIn.value = cmdHistory[hIdx]; }
+    else if (e.key === 'ArrowDown' && cmdHistory.length) { e.preventDefault(); hIdx = Math.min(cmdHistory.length, hIdx + 1); tIn.value = cmdHistory[hIdx] || ''; }
+    else if (e.key === 'Tab') {
+      const v = tIn.value.toLowerCase(), parts = v.split(' '), last = parts.pop();
+      const pool = parts.length ? [...SECTIONS, 'photos'] : [...Object.keys(COMMANDS), ...SECTIONS];
+      const hits = pool.filter(w => w.startsWith(last) && w !== 'sudo');
+      if (last && hits.length) { e.preventDefault(); if (hits.length === 1) tIn.value = [...parts, hits[0]].join(' ') + (parts.length ? '' : ' '); else { say('~ $ ' + tIn.value, 'cmd'); say(hits.join('   ')); tBody.scrollTop = tBody.scrollHeight; } }
+    }
+  });
+  tBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-run]');
+    if (b) { run(b.dataset.run); return; }
+    if (!e.target.closest('a') && !getSelection().toString()) tIn.focus({ preventScroll: true });
+  });
   /* --- copy email --- */
   const emailBtn = document.getElementById('email'), hint = document.getElementById('copy-hint');
   const ADDRESS = emailBtn.textContent.trim();
@@ -633,77 +882,12 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
   emailBtn.addEventListener('pointerleave', () => { if (!emailBtn.classList.contains('done')) setTimeout(() => hint.classList.remove('gone'), 600); });
 
 
-  /* --- contour background (WebGL 2) --- */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cv = document.getElementById('gl');
-  const gl = cv.getContext('webgl2', { antialias: false });
-  let measure = () => {};
-  if (gl) {
-    const vs = `#version 300 es
-    in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
-    const fs = `#version 300 es
-    precision highp float;
-    uniform vec2 uRes, uMouse; uniform float uTime, uEdge, uDpr; uniform vec3 uBg, uInk, uAccent;
-    out vec4 o;
-    float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
-      return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
-    float fbm(vec2 p){ float v=0., a=.5; mat2 r=mat2(.8,.6,-.6,.8); for(int i=0;i<5;i++){ v+=a*noise(p); p=r*p*2.02; a*=.5; } return v; }
-    void main(){
-      vec2 fc = gl_FragCoord.xy, p = fc/uRes.y, m = uMouse/uRes.y;
-      float t = uTime;
-      float calm = mix(.35, 1., smoothstep(uEdge - 40.*uDpr, uEdge + 240.*uDpr, fc.x));
-      float dm = dot(p-m, p-m), hov = exp(-dm*10.);
-      vec2 q = p*1.8;
-      float k = (fbm(q + vec2(0., t*.035) + .35*fbm(q*1.4 - t*.025)) + .12*exp(-dm*14.)) * 16.;
-      float w = fwidth(k);
-      float line = 1. - smoothstep(w*.4, w*1.4, abs(fract(k - .5) - .5));
-      float major = fract(floor(k + .5)/5.) < .1 ? 1. : 0.;
-      float a = line * ((.10 + .08*major)*calm + .14*hov);
-      o = vec4(mix(uBg, mix(uInk, uAccent, hov), a), 1.);
-    }`;
-    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
-    const prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(prog); gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const U = n => gl.getUniformLocation(prog, n);
-    const u = { res: U('uRes'), mouse: U('uMouse'), time: U('uTime'), edge: U('uEdge'), dpr: U('uDpr'), bg: U('uBg'), ink: U('uInk'), acc: U('uAccent') };
-    const hex = v => { v = v.trim().replace('#',''); return [0,2,4].map(i => parseInt(v.slice(i,i+2),16)/255); };
-    const readColors = () => { const cs = getComputedStyle(document.documentElement);
-      gl.uniform3fv(u.bg, hex(cs.getPropertyValue('--bg'))); gl.uniform3fv(u.ink, hex(cs.getPropertyValue('--ink'))); gl.uniform3fv(u.acc, hex(cs.getPropertyValue('--accent'))); };
-    let dpr = 1, W = 0, H = 0, edge = 0;
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    const frame = now => {
-      mouse.x += (mouse.tx - mouse.x)*.07; mouse.y += (mouse.ty - mouse.y)*.07;
-      gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2f(u.mouse, mouse.x*dpr, (H - mouse.y)*dpr);
-      gl.uniform1f(u.time, now/1000); gl.uniform1f(u.edge, edge); gl.uniform1f(u.dpr, dpr);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    measure = () => {
-      const home = document.body.dataset.view === 'home';
-      const r = home ? Math.max(document.querySelector('.name').getBoundingClientRect().right, document.querySelector('nav.menu').getBoundingClientRect().right) : document.querySelector('.col').getBoundingClientRect().right - 200;
-      edge = r * dpr; if (reduce) frame(0);
-    };
-    const resize = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
-      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); gl.viewport(0, 0, cv.width, cv.height);
-      if (!mouse.x) { mouse.x = mouse.tx = W*.72; mouse.y = mouse.ty = H*.42; }
-      measure();
-    };
-    addEventListener('pointermove', e => { mouse.tx = e.clientX; mouse.ty = e.clientY; if (reduce) { mouse.x = mouse.tx; mouse.y = mouse.ty; frame(0); } }, { passive: true });
-    readColors(); resize();
-    addEventListener('resize', resize);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); if (reduce) frame(0); });
-    new MutationObserver(() => { readColors(); if (reduce) frame(0); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
-    if (reduce) frame(0); else (function loop(now){ frame(now); requestAnimationFrame(loop); })(0);
-  }
+  const measure = () => {};
 
-  /* --- intro: type "loading", then type the name --- */
+  /* --- intro: open the terminal app --- */
   const loader = document.getElementById('loader');
-  const ltext = document.getElementById('ltext');
+  
   const nameLink = document.getElementById('home-link');
   const NAME_HTML = nameLink.innerHTML;
   const HI = 'Hi, I’m', NM = 'Angus Cheng';
@@ -717,35 +901,145 @@ body:not([data-view="home"]) nav.menu{margin-top:0}
   const skipWaiters = [];
   const doSkip = () => { if (skip) return; skip = true; skipWaiters.splice(0).forEach(f => f()); };
 
-  async function intro() {
-    if (reduce) { loader.remove(); return; }
-    document.body.classList.add('intro');
-    addEventListener('pointerdown', doSkip, { once: true });
-    addEventListener('keydown', doSkip, { once: true });
+  /* --- windows --- */
+  const term = document.getElementById('term'), icon = document.getElementById('app-icon');
+  const fine = matchMedia('(pointer: fine)');
+  const front = win => {
+    document.body.classList.toggle('term-front', win === term);
+    const both = term.classList.contains('open') && !gwin.hidden;
+    term.classList.toggle('inactive', both && win !== term);
+    gwin.classList.toggle('inactive', both && win !== gwin);
+  };
+  function windowify(win, { onClose, onMin }) {
+    const bar = win.querySelector('.term-bar');
+    win.addEventListener('pointerdown', () => front(win), true);
+    const toggleFull = () => win.classList.toggle('full');
+    bar.querySelectorAll('.dot').forEach(d => d.addEventListener('click', e => {
+      e.stopPropagation();
+      ({ close: onClose, min: onMin, full: toggleFull })[d.dataset.act]();
+    }));
+    bar.addEventListener('dblclick', e => { if (!e.target.closest('.dot')) toggleFull(); });
+    const drag = (handle, onMove) => handle.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('.dot') || win.classList.contains('full') || !fine.matches) return;
+      e.preventDefault(); handle.setPointerCapture(e.pointerId);
+      const start = onMove(null, e);
+      const move = ev => onMove(start, ev);
+      const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+      handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+    });
+    drag(bar, (st, e) => {
+      if (!st) return { x: e.clientX, y: e.clientY, ox: parseFloat(win.style.getPropertyValue('--x')) || 0, oy: parseFloat(win.style.getPropertyValue('--y')) || 0 };
+      win.style.setProperty('--x', (st.ox + e.clientX - st.x) + 'px');
+      win.style.setProperty('--y', (st.oy + e.clientY - st.y) + 'px');
+    });
+    // resize from any corner; the opposite corner stays put
+    win.querySelectorAll('.term-resize').forEach(grip => {
+      const c = grip.dataset.c, sx = c.includes('w') ? -1 : 1, sy = c.includes('n') ? -1 : 1;
+      drag(grip, (st, e) => {
+        if (!st) { const r = win.getBoundingClientRect(); win.classList.add('sized'); return { x: e.clientX, y: e.clientY, w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom }; }
+        win.style.width = Math.max(340, Math.min(innerWidth - 16, st.w + sx * (e.clientX - st.x))) + 'px';
+        win.style.height = Math.max(240, Math.min(innerHeight - 16, st.h + sy * (e.clientY - st.y))) + 'px';
+        const r = win.getBoundingClientRect(), px = v => parseFloat(win.style.getPropertyValue(v)) || 0;
+        win.style.setProperty('--x', (px('--x') + (sx < 0 ? st.r - r.width : st.l) - r.left) + 'px');
+        win.style.setProperty('--y', (px('--y') + (sy < 0 ? st.b - r.height : st.t) - r.top) + 'px');
+      });
+    });
+  }
 
-    await wait(350);
-    for (const ch of 'loading') { if (skip) break; ltext.textContent += ch; await wait(75 + Math.random()*55); }
-    ltext.textContent = 'loading';
-    for (let r = 0; r < 3 && !skip; r++) {
-      for (let d = 1; d <= 3 && !skip; d++) { ltext.textContent = 'loading' + '.'.repeat(d); await wait(300); }
-      if (r < 2) { ltext.textContent = 'loading'; await wait(300); }
-    }
-    if (document.body.dataset.view === 'home' && !skip) nameLink.innerHTML = nameAt(0);
+  // terminal: red closes (next launch starts a fresh session), yellow minimizes (keeps what's on screen)
+  let session = 'new', launching = false;
+  const stampNow = () => { const d = new Date(), pad = n => String(n).padStart(2, '0'); return d.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+  async function boot(animated) {
+    tOut.textContent = '';
+    say('last login: ' + stampNow() + ' on ttys001');
+    if (animated) await wait(450);
+    const line = say('~ $ ', animated ? 'cmd typed' : 'cmd');
+    if (animated) { for (const ch of 'ls') { if (skip) break; await wait(160 + Math.random() * 80); line.textContent += ch; } await wait(380); }
+    line.classList.remove('typed'); line.textContent = '~ $ ls';
+    COMMANDS.ls('');
+    if (animated) await wait(300);
+    say('').innerHTML = 'type <button type="button" data-run="help">help</button> to see what you can do here.';
+  }
+  const zoom = (from, to, ms, ease) => term.animate([from, to], { duration: ms, easing: ease });
+  const iconDelta = () => { const ir = icon.getBoundingClientRect(), r = term.getBoundingClientRect(); return [(ir.left + ir.width / 2) - (r.left + r.width / 2), (ir.top + ir.height / 2) - (r.top + r.height / 2)]; };
+  async function launch() {
+    if (launching || term.classList.contains('open')) return;
+    launching = true;
+    const first = document.body.classList.contains('intro');
+    if (first) { addEventListener('pointerdown', doSkip, { once: true }); addEventListener('keydown', doSkip, { once: true }); }
+    icon.classList.remove('launch'); void icon.offsetWidth; icon.classList.add('launch');
+    if (!reduce) await wait(420);
+    term.classList.add('open'); front(term);
     loader.classList.add('out');
-    await wait(450);
-
-    if (document.body.dataset.view === 'home' && !skip) {
-      const total = HI.length + NM.length;
-      for (let i = 1; i <= total; i++) {
-        if (skip) break;
-        nameLink.innerHTML = nameAt(i);
-        await wait(i === HI.length ? 380 : 70 + Math.random()*50);
-      }
+    if (!reduce) {
+      const [dx, dy] = iconDelta(), base = getComputedStyle(term).transform, b = base === 'none' ? '' : base;
+      const anim = zoom({ transform: `translate(${dx}px, ${dy}px) ${b} scale(.05)`, opacity: 0 }, { transform: b || 'none', opacity: 1 }, 600, 'cubic-bezier(.2,.8,.2,1)');
+      await Promise.race([anim.finished.catch(() => {}), wait(650)]);
+      if (skip) anim.finish();
     }
-    nameLink.innerHTML = nameAt(HI.length + NM.length);
+    if (session === 'new') await boot(!reduce && !skip);
+    session = 'kept';
+    if (first) finish();
+    launching = false;
+    tIn.focus({ preventScroll: true });
+  }
+  async function dock(fresh) {
+    if (!term.classList.contains('open')) return;
+    term.classList.remove('full');
+    loader.classList.remove('out');
+    if (!reduce) {
+      const [dx, dy] = iconDelta(), base = getComputedStyle(term).transform, b = base === 'none' ? '' : base;
+      const anim = zoom({ transform: b || 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) ${b} scale(.05)`, opacity: 0 }, 420, 'cubic-bezier(.5,0,.75,.4)');
+      await anim.finished.catch(() => {});
+    }
+    term.classList.remove('open'); front(gwin.hidden ? null : gwin);
+    term.style.removeProperty('--x'); term.style.removeProperty('--y');
+    if (fresh) { session = 'new'; tOut.textContent = ''; setHash(''); }
+    icon.focus({ preventScroll: true });
+  }
+  windowify(term, { onClose: () => dock(true), onMin: () => dock(false) });
+  loader.addEventListener('click', launch);
+  addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && !term.classList.contains('open') && !launching && (document.activeElement === document.body || document.activeElement === icon)) { e.preventDefault(); launch(); }
+  });
+
+  // photo gallery window
+  const gwin = document.getElementById('gwin'), ggrid = document.getElementById('gwin-grid');
+  function openGallery() {
+    if (!ggrid.childElementCount) ggrid.innerHTML = PHOTOS.map((p, i) => `<button type="button" data-i="${i}" aria-label="Open photo: ${esc(p.alt || '')}"><img src="${esc(p.thumb || p.src)}" alt="${esc(p.alt || '')}" loading="lazy"></button>`).join('');
+    document.getElementById('gwin-title').textContent = 'photos — ' + PHOTOS.length + ' items';
+    if (!gwin.hidden) return;
+    gwin.hidden = false; front(gwin);
+    if (fine.matches && term.classList.contains('open') && !term.classList.contains('full')) {
+      const t = term.getBoundingClientRect(), g = gwin.getBoundingClientRect();
+      const left = Math.min(t.left + 56, innerWidth - g.width - 12), top = Math.min(t.top + 44, innerHeight - g.height - 12);
+      gwin.style.setProperty('--x', Math.max(12, left) - g.left + 'px');
+      gwin.style.setProperty('--y', Math.max(12, top) - g.top + 'px');
+    }
+    if (!reduce) gwin.animate([{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    gwin.querySelector('.gwin-body').focus?.();
+  }
+  async function closeGallery() {
+    if (gwin.hidden) return;
+    if (!reduce) await gwin.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .96 }], { duration: 180, easing: 'ease-in' }).finished.catch(() => {});
+    gwin.hidden = true; gwin.classList.remove('full'); front(term.classList.contains('open') ? term : null);
+    gwin.style.removeProperty('--x'); gwin.style.removeProperty('--y');
+  }
+  windowify(gwin, { onClose: closeGallery, onMin: closeGallery });
+  ggrid.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openLb(+b.dataset.i); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.classList.contains('open') && !gwin.hidden) closeGallery(); }, true);
+
+  function finish() {
+    loader.classList.add('out');
+    term.classList.add('open');
+    nameLink.innerHTML = NAME_HTML;
     document.body.classList.remove('intro');
-    loader.remove();
-    setTimeout(() => { nameLink.innerHTML = NAME_HTML; }, skip ? 0 : 450);
+    removeEventListener('pointerdown', doSkip); removeEventListener('keydown', doSkip);
+    skip = false;
+  }
+  function intro() {
+    const deep = location.hash.replace('#', '');
+    if (reduce || deep) { session = 'kept'; boot(false); finish(); if (deep) showSection(deep); }
   }
   route();
   intro();
