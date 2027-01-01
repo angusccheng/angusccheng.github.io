@@ -510,6 +510,11 @@ body.term-front .term.open{pointer-events:auto}
 .term-bezel::after{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 /* dim text had the bright glow around darker letters, which read as blur: no glow there */
 .term-out .dim,.term-out .err{text-shadow:0 0 2px rgba(47,174,106,.55)}
+
+/* desktop wallpaper behind the icon and the windows */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(wallpaper.jpg) center/cover no-repeat}
+body,.loader{background:transparent}
+.app-name,.app-hint{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 </style>
 </head>
 <body class="intro">
