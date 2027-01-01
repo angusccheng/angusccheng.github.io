@@ -982,6 +982,7 @@ body.term-front .term.open{pointer-events:auto}
     if (first) { addEventListener('pointerdown', doSkip, { once: true }); addEventListener('keydown', doSkip, { once: true }); }
     icon.classList.remove('launch'); void icon.offsetWidth; icon.classList.add('launch');
     if (!reduce) await wait(420);
+    if (session === 'new') tOut.textContent = '';   // open to an empty screen; boot() types into it
     term.classList.add('open'); front(term);
     loader.classList.add('out');
     if (!reduce) {
