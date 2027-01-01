@@ -470,7 +470,11 @@ body.term-front .term.open{pointer-events:auto}
 .col{gap:0}
 .page{padding-block:clamp(20px,7vh,72px) 24px}
 .term-body{height:clamp(280px,calc(86vh - 100px),760px)}
-@media (max-width:600px){.term-body{height:calc(100vh - 150px)}}
+@media (max-width:600px){.term-body{height:calc(100vh - 150px);height:calc(100dvh - 150px)}}
+/* touch screens: keep swipes inside the terminal, and no flicker (it makes scrolling stutter) */
+@media (pointer:coarse){.term-body{overscroll-behavior:contain;animation:none}}
+/* phones: leave enough room around the terminal that the page itself never scrolls */
+@media (pointer:coarse) and (max-width:600px){.term-body{height:calc(100vh - 180px);height:calc(100dvh - 180px)}}
 
 /* viewer arrows: plain chevrons either side of the counter */
 .lb-nav{display:flex;align-items:center;gap:6px}
@@ -795,15 +799,19 @@ body.term-front .term.open{pointer-events:auto}
   function showSection(raw, echo = true) {
     const k = raw in ALIAS ? ALIAS[raw] : raw;
     if (!SHOW[k]) return false;
-    const head = echo ? say('~ $ ' + k, 'cmd') : tOut.lastElementChild;
+    if (echo) say('~ $ ' + k, 'cmd');
     SHOW[k]();
     setHash(k);
-    requestAnimationFrame(() => { tBody.scrollTop = Math.max(0, head.offsetTop - 14); });
+    requestAnimationFrame(() => { tBody.scrollTop = tBody.scrollHeight; });
     return true;
   }
 
   const COMMANDS = {
-    help: () => say('commands:\n  ls                list sections\n  about, experience, projects,\n  research, misc, contact     show a section\n  open photos       open the photo gallery\n  whoami            who is this\n  email             show my email and copy it\n  github, linkedin  open my profiles\n  clear             clear the screen'),
+    help: () => {
+      const d = say('commands:\n  ls             list all sections\n  ls projects    list what\'s inside a section\n  cd projects    go into a section\n  whoami         a one-line intro\n  email          copy my email\n  github         open my github\n  linkedin       open my linkedin\n  clear          clear the screen\n  ↑ ↓            go back through past commands\n  tab            finish what you\'re typing');
+      // the terminal font has no arrows; hold the fallback ones to one column so the row lines up
+      d.innerHTML = d.innerHTML.replace(/[↑↓]/g, '<span style="display:inline-block;width:1ch">$&</span>');
+    },
     ls: arg => {
       if (!arg) { const d = say(''); SECTIONS.forEach((k, n) => { if (n) d.append('   '); d.append(runBtn(k)); }); return d; }
       const k = arg in ALIAS ? ALIAS[arg] : arg;
@@ -843,7 +851,7 @@ body.term-front .term.open{pointer-events:auto}
     if (!c) {}
     else if (COMMANDS[c]) COMMANDS[c](arg);
     else if (!showSection(c, false)) say(`command not found: ${c}. type help for commands.`, 'err');
-    if (!SHOW[c in ALIAS ? ALIAS[c] : c]) tBody.scrollTop = tBody.scrollHeight;
+    tBody.scrollTop = tBody.scrollHeight;
   };
   tIn.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); run(tIn.value); tIn.value = ''; }
@@ -859,6 +867,7 @@ body.term-front .term.open{pointer-events:auto}
   tBody.addEventListener('click', e => {
     const b = e.target.closest('[data-run]');
     if (b) { run(b.dataset.run); return; }
+    if (matchMedia('(pointer: coarse)').matches && !e.target.closest('.term-line')) return;   // touch: only the ~ $ line opens the keyboard
     if (!e.target.closest('a') && !getSelection().toString()) tIn.focus({ preventScroll: true });
   });
   /* --- copy email --- */
