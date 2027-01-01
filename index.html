@@ -398,7 +398,7 @@ body[data-view="home"] nav.menu{display:none}
 .term-line input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#5dffa6;font:inherit;text-shadow:inherit;padding:0;caret-color:#5dffa6;text-transform:lowercase}
 @media (prefers-reduced-motion:reduce){.term-body{animation:none}}
 /* app icon on the loading screen */
-.loader{flex-direction:column;gap:12px;cursor:pointer}
+.loader{flex-direction:column;gap:12px}
 .app-icon{width:84px;height:84px;border-radius:20px;border:0;padding:0;cursor:pointer;background:none;transition:transform .2s ease}
 .app-icon img{display:block;width:100%;height:100%;filter:drop-shadow(0 0 .5px rgba(255,255,255,.5)) drop-shadow(0 8px 14px rgba(0,0,0,.35))}
 .app-icon:hover{transform:translateY(-3px)}
@@ -997,7 +997,7 @@ body.term-front .term.open{pointer-events:auto}
     icon.focus({ preventScroll: true });
   }
   windowify(term, { onClose: () => dock(true), onMin: () => dock(false) });
-  loader.addEventListener('click', launch);
+  icon.addEventListener('click', launch);
   addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && !term.classList.contains('open') && !launching && (document.activeElement === document.body || document.activeElement === icon)) { e.preventDefault(); launch(); }
   });
