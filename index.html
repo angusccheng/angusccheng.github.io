@@ -808,14 +808,15 @@ body.term-front .term.open{pointer-events:auto}
 
   const COMMANDS = {
     help: () => {
-      const d = say('commands:\n  ls             list all sections\n  ls projects    list what\'s inside a section\n  cd projects    go into a section\n  whoami         a one-line intro\n  email          copy my email\n  github         open my github\n  linkedin       open my linkedin\n  clear          clear the screen\n  ↑ ↓            go back through past commands\n  tab            finish what you\'re typing');
+      const d = say('commands:\n  ls             list all sections\n  ls projects    list a section\n  cd projects    go into a section\n  whoami         a one-line intro\n  email          copy my email\n  github         open my github\n  linkedin       open my linkedin\n  clear          clear the screen\n  ↑ ↓            past commands\n  tab            autocomplete');
       // the terminal font has no arrows; hold the fallback ones to one column so the row lines up
       d.innerHTML = d.innerHTML.replace(/[↑↓]/g, '<span style="display:inline-block;width:1ch">$&</span>');
     },
     ls: arg => {
       if (!arg) { const d = say(''); SECTIONS.forEach((k, n) => { if (n) d.append('   '); d.append(runBtn(k)); }); return d; }
       const k = arg in ALIAS ? ALIAS[arg] : arg;
-      if (k === 'projects' || k === 'experience') return say([...document.querySelectorAll('#v-' + k + ' .t')].map(t => txt(t.querySelector('a') ? t.querySelector('a').childNodes[0] : t)).join('\n'));
+      if (['about', 'experience', 'projects', 'research'].includes(k)) return say([...document.querySelectorAll('#v-' + k + ' .t')].map(t => txt(t.querySelector('a') ? t.querySelector('a').childNodes[0] : t)).join('\n'));
+      if (k === 'contact') return say([...document.querySelectorAll('#v-contact .crow .label')].map(txt).join('\n'));
       if (k === 'misc') return say('photos');
       if (k === 'photos') return say(PHOTOS.length + ' photos');
       say(`ls: ${arg}: no such section`, 'err');
@@ -989,7 +990,7 @@ body.term-front .term.open{pointer-events:auto}
     session = 'kept';
     if (first) finish();
     launching = false;
-    tIn.focus({ preventScroll: true });
+    if (!matchMedia('(pointer: coarse)').matches) tIn.focus({ preventScroll: true });   // touch: don't pop up the keyboard
   }
   async function dock(fresh) {
     if (!term.classList.contains('open')) return;
