@@ -867,7 +867,11 @@ body.term-front .term.open{pointer-events:auto}
   });
   tBody.addEventListener('click', e => {
     const b = e.target.closest('[data-run]');
-    if (b) { run(b.dataset.run); return; }
+    if (b) {
+      run(b.dataset.run);
+      if (!matchMedia('(pointer: coarse)').matches) tIn.focus({ preventScroll: true });
+      return;
+    }
     if (matchMedia('(pointer: coarse)').matches && !e.target.closest('.term-line')) return;   // touch: only the ~ $ line opens the keyboard
     if (!e.target.closest('a') && !getSelection().toString()) tIn.focus({ preventScroll: true });
   });
