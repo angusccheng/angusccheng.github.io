@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Angus Cheng</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="400x400" href="favicon.png">
 <meta name="description" content="Angus Cheng, computer science at Princeton.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -399,9 +399,8 @@ body[data-view="home"] nav.menu{display:none}
 @media (prefers-reduced-motion:reduce){.term-body{animation:none}}
 /* app icon on the loading screen */
 .loader{flex-direction:column;gap:12px;cursor:pointer}
-.app-icon{width:84px;height:84px;border-radius:20px;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
-  background:linear-gradient(180deg,#2b2e2c,#121413);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);
-  font-family:"VT323",ui-monospace,monospace;font-size:38px;color:#4dff9a;text-shadow:0 0 8px rgba(77,255,154,.7);transition:transform .2s ease}
+.app-icon{width:84px;height:84px;border-radius:20px;border:0;padding:0;cursor:pointer;background:none;transition:transform .2s ease}
+.app-icon img{display:block;width:100%;height:100%;filter:drop-shadow(0 0 .5px rgba(255,255,255,.5)) drop-shadow(0 8px 14px rgba(0,0,0,.35))}
 .app-icon:hover{transform:translateY(-3px)}
 .app-icon:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .app-icon.launch{animation:dock-bounce .9s ease}
@@ -510,7 +509,7 @@ body.term-front .term.open{pointer-events:auto}
 </style>
 </head>
 <body class="intro">
-<div class="loader" id="loader"><button class="app-icon" id="app-icon" type="button" aria-label="Open terminal">&gt;_</button><span class="app-name">terminal</span><span class="app-hint">click to open</span></div>
+<div class="loader" id="loader"><button class="app-icon" id="app-icon" type="button" aria-label="Open terminal"><img src="favicon.png" width="84" height="84" alt="" draggable="false"></button><span class="app-name">terminal</span><span class="app-hint">click to open</span></div>
 <main class="page">
   <div class="col">
     <header>
